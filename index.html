@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sanduni Silva’s SQL Server data warehouse and analysis of NYC green taxi pickups and base fares in January–March 2025.">
+  <meta name="theme-color" content="#14251d">
+  <title>NYC Green Taxi | Pickup Patterns and Base Fares</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./findings.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span> NYC Green Taxi</a>
+      <nav aria-label="Main navigation">
+        <a href="#findings">Findings</a>
+        <a href="#warehouse">Warehouse</a>
+        <a href="#files">Files</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">New York City <span></span> Jan–Mar 2025</p>
+            <h1 id="title">Pickup patterns<br class="desktop-break"> and <em>base fares.</em></h1>
+            <p class="intro">How did weekday commute hours change where green taxi rides began and how much riders paid in base fares?</p>
+            <p class="byline">Sanduni Silva <span></span> Advanced Data Management</p>
+            <a class="button primary" href="#findings">Explore the findings</a>
+            <a class="report-link" href="./nyc-green-taxi-report.pdf">Read the report <span>PDF</span></a>
+          </div>
+          <figure class="hero-media">
+            <img src="./green-taxi-cover.webp" width="1536" height="1024" alt="Illustration of an apple-green taxi on a wet New York City avenue">
+            <figcaption>AI-generated illustration</figcaption>
+          </figure>
+        </div>
+        <dl class="stats" aria-label="Project highlights">
+          <div><dt>Trips in the warehouse</dt><dd>146,002</dd></div>
+          <div><dt>Pickup-share shift across zones</dt><dd>9.74<span>%</span></dd></div>
+          <div><dt>Lower average commute base fare</dt><dd><span>$</span>0.86</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section findings" id="findings" aria-labelledby="findings-title">
+      <div class="wrap">
+        <p class="eyebrow">Weekday findings</p>
+        <div class="section-head">
+          <h2 id="findings-title">A closer look at<br class="desktop-break"> commute hours</h2>
+          <p>The study compares 7:00–8:59 a.m. and 4:00–6:59 p.m. with the remaining weekday hours across 64 weekdays.</p>
+        </div>
+        <div class="findings-grid">
+          <div class="chart">
+            <div class="chart-controls" role="group" aria-label="Compare a measure" hidden>
+              <button type="button" aria-controls="pickups-chart" aria-pressed="true">Pickups per hour</button>
+              <button type="button" aria-controls="fares-chart" aria-pressed="false">Average base fare</button>
+            </div>
+            <div class="chart-panel" id="pickups-chart">
+              <h3>Average pickups per hour</h3>
+              <div class="bar-row"><span>Commute hours</span><strong>122.33</strong><div class="track" aria-hidden="true"><div class="bar" style="--portion: 94.1%"></div></div></div>
+              <div class="bar-row"><span>Other weekday hours</span><strong>59.85</strong><div class="track" aria-hidden="true"><div class="bar comparison" style="--portion: 46.04%"></div></div></div>
+              <p class="chart-note">39,145 pickups across 320 commute hours and 72,772 across 1,216 other weekday hours.</p>
+            </div>
+            <div class="chart-panel" id="fares-chart">
+              <h3>Average base fare per trip</h3>
+              <div class="bar-row"><span>Commute hours</span><strong>$15.35</strong><div class="track" aria-hidden="true"><div class="bar" style="--portion: 85.28%"></div></div></div>
+              <div class="bar-row"><span>Other weekday hours</span><strong>$16.21</strong><div class="track" aria-hidden="true"><div class="bar comparison" style="--portion: 90.06%"></div></div></div>
+              <p class="chart-note">The comparison uses 101,297 positive standard-rate fares. Base fare excludes tips, tolls, taxes, and surcharges.</p>
+            </div>
+          </div>
+          <div class="finding-notes">
+            <article>
+              <h3>East Harlem gained pickup share</h3>
+              <p>East Harlem North gained 3.95 percentage points of pickup share, and East Harlem South gained 2.77. Both zones gained share in each of the three months.</p>
+            </article>
+            <article>
+              <h3>Distance changed the fare comparison</h3>
+              <p>Commute trips with usable mileage averaged 2.35 miles, compared with 2.63 miles during other hours. Average commute fares were slightly higher in five of six distance bands.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section warehouse" id="warehouse" aria-labelledby="warehouse-title">
+      <div class="wrap">
+        <p class="eyebrow">SQL Server pipeline</p>
+        <div class="section-head">
+          <h2 id="warehouse-title">From source files<br class="desktop-break"> to a star schema</h2>
+          <p>The warehouse traces every retained trip back to its source file and row number. The study filters use the pickup timestamp and pickup borough.</p>
+        </div>
+        <div class="warehouse-grid">
+          <ol class="steps">
+            <li><h3>Stage and profile</h3><p>Load 146,486 trip records and 265 taxi zones, then check types, duplicates, and location matches.</p></li>
+            <li><h3>Apply the study scope</h3><p>Log 484 exclusions and load 146,002 trips into the typed operational data store.</p></li>
+            <li><h3>Build and validate</h3><p>Connect the trip fact table to seven dimensions. The project report records 37 passed validation checks.</p></li>
+          </ol>
+          <figure class="schema">
+            <a href="./nyc-green-taxi-report.pdf#page=7" aria-label="Open the star schema in the project report">
+              <img src="./star-schema.webp" width="1291" height="813" alt="SQL Server star schema with FactTrip linked to date, time, zone, vendor, payment type, rate type, and trip type" loading="lazy">
+            </a>
+            <figcaption>Pickup and drop-off share the Zone dimension through separate keys.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section files" id="files" aria-labelledby="files-title">
+      <div class="wrap">
+        <p class="eyebrow">Project files</p>
+        <div class="section-head">
+          <h2 id="files-title">Read the report.<br class="desktop-break"> Run the scripts.</h2>
+          <p>Start with the report for the full analysis, or use the GitHub setup instructions to rebuild the warehouse in SQL Server.</p>
+        </div>
+        <div class="resource-buttons">
+          <a class="button primary" href="./nyc-green-taxi-report.pdf">Read the report (PDF)</a>
+          <a class="button outline" href="https://github.com/SanduniSilva/nyc-green-taxi-warehouse#rebuild-the-warehouse">View GitHub repository</a>
+        </div>
+        <div class="file-grid">
+          <div>
+            <h3>SQL scripts</h3>
+            <ul class="file-list">
+              <li><a href="./01_staging.sql" download>Stage the CSVs <span>01_staging.sql</span></a></li>
+              <li><a href="./02_data_quality.sql" download>Profile data quality <span>02_data_quality.sql</span></a></li>
+              <li><a href="./03_ods.sql" download>Load the operational data store <span>03_ods.sql</span></a></li>
+              <li><a href="./04_warehouse.sql" download>Build the warehouse <span>04_warehouse.sql</span></a></li>
+              <li><a href="./05_validation.sql" download>Run validation checks <span>05_validation.sql</span></a></li>
+              <li><a href="./06_analysis.sql" download>Query the findings <span>06_analysis.sql</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Input data</h3>
+            <ul class="file-list">
+              <li><a href="./green_tripdata_2025-01.csv" download>January 2025 trips <span>48,326 rows</span></a></li>
+              <li><a href="./green_tripdata_2025-02.csv" download>February 2025 trips <span>46,621 rows</span></a></li>
+              <li><a href="./green_tripdata_2025-03.csv" download>March 2025 trips <span>51,539 rows</span></a></li>
+              <li><a href="./taxi_zone_lookup.csv" download>Taxi zone lookup <span>265 rows</span></a></li>
+            </ul>
+            <p class="source">Data source <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">NYC Taxi &amp; Limousine Commission</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <p>Sanduni Silva · Advanced Data Management final project</p>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
